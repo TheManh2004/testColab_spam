@@ -5,7 +5,7 @@ from src.data import load_and_split_data, tokenize_splits
 from src.model import load_model, load_tokenizer
 from src.metrics import compute_metrics
 
-def train_model():
+def train_model(resume = False):
     set_seed(RANDOM_SEED)
     train_ds, val_ds, test_ds = load_and_split_data()
     tokenizer = load_tokenizer()
@@ -32,9 +32,16 @@ def train_model():
         model=model, args=args, train_dataset=train_ds, eval_dataset=val_ds,
         processing_class=tokenizer, compute_metrics=compute_metrics
     )
-    trainer.train()
+    if resume:
+        trainer.train(
+            resume_from_checkpoint=True
+        )
+    else:
+        trainer.train()
+
     trainer.save_model(str(MODEL_DIR))
     tokenizer.save_pretrained(str(MODEL_DIR))
+
     return trainer, test_ds
 
 if __name__ == "__main__":
